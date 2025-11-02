@@ -2,16 +2,16 @@
 
 A production‑ready backend for a social media application built with **Node.js**, **Express**, **MongoDB (Mongoose)**, **Socket.IO**, and modern tooling. It provides user authentication, posts, comments, likes, media uploads (Cloudinary), real‑time chat, and robust validation/security by default.
 
-[![CI](https://github.com/AhmedElhawary129/socialMediaApp/actions/workflows/ci.yml/badge.svg)](https://github.com/AhmedElhawary129/socialMediaApp/actions/workflows/ci.yml)
+[![CI](https://github.com/Elateqy/socialMediaApp/actions/workflows/ci.yml/badge.svg)](https://github.com/Elateqy/socialMediaApp/actions/workflows/ci.yml)
 ![Node](https://img.shields.io/badge/Node-22%2B-339933?logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
 ![Socket.IO](https://img.shields.io/badge/Socket.IO-4.x-010101?logo=socketdotio&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
----
 
 ## Table of Contents
+
 - [Features](#features)
 - [Architecture Overview](#architecture-overview)
 - [Tech Stack](#tech-stack)
@@ -41,6 +41,7 @@ A production‑ready backend for a social media application built with **Node.js
 ---
 
 ## Features
+
 - **Authentication & Authorization**
   - Email/password sign‑up, sign‑in, email confirmation (OTP)
   - JWT based access/refresh tokens (separate signatures for user/admin roles)
@@ -66,6 +67,7 @@ A production‑ready backend for a social media application built with **Node.js
 ---
 
 ## Architecture Overview
+
 - **`index.js`**: App entrypoint; bootstraps Express server, connects Socket.IO, mounts routes, and global middlewares.
 - **`src/app.controller.js`**: Application wiring — CORS, rate‑limit, JSON parsing, routes registration, fallback 404/error handlers.
 - **Database (`src/DB/`)**:
@@ -79,6 +81,7 @@ A production‑ready backend for a social media application built with **Node.js
 ---
 
 ## Tech Stack
+
 - **Runtime**: Node.js (ESM)
 - **Framework**: Express
 - **Database**: MongoDB with Mongoose
@@ -92,6 +95,7 @@ A production‑ready backend for a social media application built with **Node.js
 ---
 
 ## Project Structure
+
 ```
 socialMediaApp/
 ├─ index.js
@@ -132,11 +136,13 @@ socialMediaApp/
 ## Getting Started
 
 ### Prerequisites
+
 - **Node.js**: v22.x or later
 - **MongoDB**: 6.x or later (local or Atlas)
 - A **Cloudinary** account (for media) and **Gmail App Password** (for email)
 
 ### Installation
+
 ```bash
 # 1) Install dependencies
 npm install
@@ -147,6 +153,7 @@ cp config/.env.example config/.env
 ```
 
 ### Environment Variables
+
 Create `config/.env` with the following keys:
 
 ```dotenv
@@ -185,6 +192,7 @@ CLIENT_ID=your_google_client_id.apps.googleusercontent.com
 > Keep secrets out of version control. Use `.env` files only in development and a secure secret manager in production.
 
 ### Run Locally
+
 ```bash
 # Development (auto‑reload)
 npm run dev
@@ -192,9 +200,11 @@ npm run dev
 # Production‑like start
 npm run start
 ```
+
 The API will be available at `http://localhost:3000/` (unless you change `PORT`).
 
 ### Build & Run in Production
+
 - Set `MODE=PROD` (or remove noisy logs).
 - Restrict CORS to trusted origins.
 - Consider enabling `helmet` and `compression`:
@@ -212,11 +222,13 @@ The API will be available at `http://localhost:3000/` (unless you change `PORT`)
 ## API Overview
 
 ### Authentication
+
 - **Access Token**: short‑lived; sent as `Authorization: <PREFIX_TOKEN_USER> <token>`
 - **Refresh Token**: for rotation; stored server‑side/DB or safely by the client (depending on your strategy)
 - **Roles**: `user`, `admin`, `superAdmin` (admin tokens use `PREFIX_TOKEN_ADMIN`)
 
 Common endpoints (paths may vary slightly):
+
 - `POST /users/signUp`
 - `POST /users/signIn`
 - `POST /users/confirmEmail`
@@ -227,12 +239,14 @@ Common endpoints (paths may vary slightly):
 - `GET  /users/profile` (auth required)
 
 ### Users
+
 - Upload profile/cover images: `POST /users/uploadProfileImage`, `POST /users/uploadCoverImage`
 - Social graph: `POST /users/add/:userId`, `DELETE /users/remove/:userId`
 - Moderation: `POST /users/blockUser/:userId`, `DELETE /users/unBlockUser/:userId`
 - Admin: `PATCH /users/updateRole`
 
 ### Posts
+
 - CRUD with media attachments:
   - `POST /posts` (multer + Cloudinary)
   - `GET  /posts/:id`
@@ -244,6 +258,7 @@ Common endpoints (paths may vary slightly):
   - `GET /users/:userId/posts` (user feed)
 
 ### Comments
+
 - Nested comments & replies:
   - `POST /posts/:refId/comments`
   - `PATCH /comments/:id`
@@ -251,6 +266,7 @@ Common endpoints (paths may vary slightly):
 - Reactions/likes supported per comment (and per post if enabled)
 
 ### Chat & Realtime
+
 - **REST**
   - `GET /chat/:userId` → returns chat (with populated messages)
 - **Socket.IO events**
@@ -261,11 +277,15 @@ Common endpoints (paths may vary slightly):
 > For production, prefer room names = userId and emit with `io.to(targetUserId).emit('receiveMessage', payload)`.
 
 ### Pagination
+
 - Query params: `page`, `limit`, `sort`
 - Response shape (example):
+
 ```json
 {
-  "items": [/* documents */],
+  "items": [
+    /* documents */
+  ],
   "total": 123,
   "page": 2,
   "pages": 13
@@ -273,7 +293,9 @@ Common endpoints (paths may vary slightly):
 ```
 
 ### Error Format
+
 All errors use a consistent JSON shape:
+
 ```json
 {
   "status": "error",
@@ -282,11 +304,13 @@ All errors use a consistent JSON shape:
   "details": {}
 }
 ```
+
 HTTP status codes reflect the error category (400/401/403/404/409/429/500).
 
 ---
 
 ## Security & Hardening
+
 - **CORS**: In production, whitelist trusted origins only.
 - **Rate Limiting**: Currently 50 requests/15min per IP at app level — adjust per route (Auth endpoints especially).
 - **JWT**: Separate signatures per role and token type; enforce expiration and refresh token rotation.
@@ -302,6 +326,7 @@ HTTP status codes reflect the error category (400/401/403/404/409/429/500).
 ---
 
 ## Conventions
+
 - **Code Style**: JavaScript (ESM). Recommended to use ESLint + Prettier (optional).
 - **Commit Messages**: Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, etc.).
 - **HTTP**: Use nouns and plural collection names; prefer PATCH for partial updates.
@@ -310,10 +335,12 @@ HTTP status codes reflect the error category (400/401/403/404/409/429/500).
 ---
 
 ## Testing
+
 - Unit tests for utilities and middlewares (Jest recommended).
 - Integration tests for core flows (auth → posts → comments → chat).
 
 _Run tests (example):_
+
 ```bash
 npm run test
 ```
@@ -321,6 +348,7 @@ npm run test
 ---
 
 ## Troubleshooting
+
 - **Cannot connect to MongoDB**: Check `URI_CONNECTION` and that MongoDB is running; ensure network access for Atlas.
 - **Invalid token**: Ensure correct prefix is used (`Bearer` vs `Admin`), token not expired, and signatures match env.
 - **Uploads failing**: Verify Cloudinary credentials and allowed MIME types in upload middleware.
@@ -329,6 +357,7 @@ npm run test
 ---
 
 ## Roadmap
+
 - [ ] Full text search for posts & users
 - [ ] Notifications center (websocket) for likes/comments/friend requests
 - [ ] Groups & group chats
