@@ -36,7 +36,6 @@ A production‑ready backend for a social media application built with **Node.js
 - [Troubleshooting](#troubleshooting)
 - [Roadmap](#roadmap)
 - [CI](#ci)
-- [License](#license)
 
 ---
 
@@ -378,7 +377,3 @@ GitHub Actions workflow lives at **`.github/workflows/ci.yml`** and does:
 The CI badge at the top reflects the latest run status.
 
 ---
-
-## License
-
-Released under the **MIT License**. See [LICENSE](LICENSE) for details.
